@@ -150,12 +150,43 @@ body.dark .prep{background:linear-gradient(135deg,#2b2518 0%,#18222e 100%);borde
 .pl b{display:block;font-size:13.5px}
 @media(max-width:900px){.pcards{grid-template-columns:1fr}.pline{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.pline{grid-template-columns:1fr}}
+
+/* 📋 게시판 */
+.board{background:linear-gradient(135deg,#f3f7ff 0%,#fff6fb 100%);border:2px solid #cdd9ff}
+body.dark .board{background:linear-gradient(135deg,#18223a 0%,#2a1d2a 100%);border-color:#34406a}
+.bstat{font-size:12.5px;padding:2px 10px;border-radius:999px;background:var(--chip);color:var(--sub);margin-left:6px}
+.bstat.ok{background:#e8fff1;color:#137a49}.bstat.err{background:#fff1f0;color:#b42318}
+body.dark .bstat.ok{background:#173c2b;color:#9ff0c6}body.dark .bstat.err{background:#3c1d1d;color:#ffb4ab}
+.wbox{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0 14px}
+.wrow{display:grid;grid-template-columns:150px 130px 110px 1fr;gap:8px;margin-bottom:8px}
+.wbox textarea{width:100%;min-height:90px;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.wfoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.wfoot input{width:150px}
+.postbtn{font-weight:800;border:none;color:#fff;border-radius:999px;padding:8px 20px;background:linear-gradient(90deg,#6c8cff,#b05cff)}
+.ftabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.ftabs button{border-radius:999px}
+.ftabs button.on{background:#6c8cff;color:#fff;border-color:#6c8cff}
+.post{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin:8px 0;border-left:7px solid var(--c,#cdd9ff)}
+.post .ph{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.post .pt{font-weight:800;font-size:15.5px}
+.post .pm{font-size:12px;color:var(--sub);margin-left:auto}
+.post .pb{white-space:pre-wrap;font-size:14px;margin:8px 0 4px;line-height:1.6}
+.post .pa{display:flex;gap:8px;flex-wrap:wrap}
+.post .pa button{font-size:12px;padding:3px 10px;border-radius:999px}
+.badge{font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--c);color:#3b2a3a}
+.sbadge{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--sub)}
+.cmts{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+.cmt{font-size:13.5px;padding:5px 8px;border-radius:10px;background:var(--bg);margin:4px 0}
+.cmt b{margin-right:6px}.cmt .ct{font-size:11px;color:var(--sub);margin-left:6px}
+.cform{display:grid;grid-template-columns:110px 1fr auto;gap:6px;margin-top:6px}
+.empty{text-align:center;color:var(--sub);padding:20px;font-size:14px}
+@media(max-width:760px){.wrow{grid-template-columns:1fr 1fr}.cform{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header><div class="hin">
  <h1>📗 ROS 2 북스터디</h1>
- <nav><a href="#plan">일정표</a><a href="#setup">멤버 · 날짜</a><a href="#how">진행 방식</a><a href="#tpl">발표 틀</a><a href="#link">수업과 연결</a><a href="#rule">스터디 약속</a></nav>
+ <nav><a href="#board">게시판</a><a href="#plan">일정표</a><a href="#setup">멤버 · 날짜</a><a href="#how">진행 방식</a><a href="#tpl">발표 틀</a><a href="#link">수업과 연결</a><a href="#rule">스터디 약속</a></nav>
  <button id="dk" class="noprint">🌙</button><button onclick="print()" class="noprint">🖨 인쇄</button>
 </div></header>
 <main>
@@ -184,7 +215,7 @@ body.dark .prep{background:linear-gradient(135deg,#2b2518 0%,#18222e 100%);borde
   <div class="poster" id="poster"></div>
   <div class="row"><button id="png">🖼 이미지로 저장 (톡방에 사진으로)</button><span class="mini">또는 위 카드를 그대로 캡처해도 예뻐요</span></div>
   <textarea id="out"></textarea>
-  <div class="row"><button id="copy">📋 글 복사하기</button><span class="mini" id="copied"></span></div></div>
+  <div class="row"><button id="copy">📋 글 복사하기</button><button id="tonotice">📢 게시판에 공지로 올리기</button><span class="mini" id="copied"></span></div></div>
 </section>
 
 <section class="prep" id="prep">
@@ -201,6 +232,25 @@ body.dark .prep{background:linear-gradient(135deg,#2b2518 0%,#18222e 100%);borde
   <div class="pl"><span class="em">💬</span><div><b>질문은 슬랙으로</b>모르는 건 그 강 담당에게 DM</div></div>
  </div>
 </section>
+
+<section class="board" id="board">
+ <h2>📋 스터디 게시판 <span class="bstat" id="bstat">연결 중…</span></h2>
+ <p class="sub">로그인 없이 닉네임만 적고 자유롭게 써요. 쓰면 모두에게 바로 보여요 ✨ 질문 · 의견 · 회차 후기 · 공지 무엇이든!</p>
+ <div class="wbox">
+  <div class="wrow">
+   <input id="bname" maxlength="20" placeholder="닉네임">
+   <select id="btag"><option value="의견">💬 의견</option><option value="후기">📝 회차 후기</option><option value="질문">❓ 질문</option><option value="공지">📢 공지</option></select>
+   <select id="bsess"><option value="0">회차 없음</option><option value="1">1회</option><option value="2">2회</option><option value="3">3회</option><option value="4">4회</option><option value="5">5회</option><option value="6">6회</option></select>
+   <input id="btitle" maxlength="80" placeholder="제목">
+  </div>
+  <textarea id="bbody" maxlength="3000" placeholder="내용을 자유롭게 적어 주세요 😊"></textarea>
+  <div class="wfoot"><input id="bpw" type="password" maxlength="20" placeholder="삭제용 비밀번호 (선택)"><button class="postbtn" id="bpost">✏️ 올리기</button><span class="mini" id="bmsg"></span></div>
+ </div>
+ <div class="ftabs" id="ftag"></div>
+ <div class="ftabs" id="fsess"></div>
+ <div id="posts"><div class="empty">글을 불러오는 중이에요…</div></div>
+</section>
+
 
 <section>
  <h2>2주 · 6번에 51강 한 번 읽기 — 한 사람이 한 강씩 핵심만</h2>
@@ -464,10 +514,106 @@ $('png').onclick=()=>{
   x.textAlign='center'; x.fillStyle='#6b7280'; x.font=`600 16px ${F}`; x.fillText('🎒 ① 한 줄 요약 ② 그림 한 장 ③ 주석 단 코드 · 📤 당일 오후 5시까지 슬랙에 PDF · 💬 질문은 슬랙으로',W/2,H-34);
   const a=document.createElement('a'); a.download='ros2 북스터디 발표 순서.png'; a.href=c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove();
 };
+$('tonotice').onclick=async()=>{ if(!window.postNotice){ $('copied').textContent='게시판이 아직 연결되지 않았어요'; return; } try{ await window.postNotice($('out').value); $('copied').textContent='게시판에 공지로 올렸어요! 📢'; }catch(e){ $('copied').textContent='공지로 못 올렸어요 — '+e.message; } };
 $('copy').onclick=async()=>{ const v=$('out').value; let ok=false; try{ await navigator.clipboard.writeText(v); ok=true; }catch(e){ $('out').select(); try{ ok=document.execCommand('copy'); }catch(e2){} } $('copied').textContent=ok?'복사됐어요! 톡방에 붙여 넣기 💌':'복사가 막혔어요 — 글을 길게 눌러 복사해 주세요'; };
 const _drawPlan=drawPlan; drawPlan=function(){ _drawPlan(); if($('wheel')){ drawPresets(); drawWheel(); drawChips(); drawStack(); } };
 drawPresets();
 drawNames(); drawPlan();
+setTimeout(()=>{ if(!window.postNotice&&$('bstat')){ $('bstat').textContent='연결 안 됨 — 인터넷을 확인해 주세요'; $('bstat').className='bstat err'; const p=$('posts'); if(p&&/불러오는 중/.test(p.textContent)) p.innerHTML='<div class="empty">게시판을 못 불러왔어요 😢 새로고침해 보세요</div>'; } },9000);
+</script>
+
+<script type="module">
+// 📋 게시판 — Firebase Firestore (로그인 없이 · 실시간)
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, writeBatch, addDoc, updateDoc, onSnapshot, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyCxzZo1bj1fx_MgWx5wjg0e8j8jqAX2sGg",
+  authDomain: "ros2-bookstudy.firebaseapp.com",
+  projectId: "ros2-bookstudy",
+  storageBucket: "ros2-bookstudy.firebasestorage.app",
+  messagingSenderId: "1021594019957",
+  appId: "1:1021594019957:web:028f4e06867d0fcc4a703c"
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TAGS={'공지':['📢 공지','#ffd59e'],'의견':['💬 의견','#c9d4ff'],'후기':['📝 회차 후기','#c8f2b5'],'질문':['❓ 질문','#ffb3d6']};
+const st=(t,c)=>{ $('bstat').textContent=t; $('bstat').className='bstat '+(c||''); };
+const ls={get:k=>{try{return localStorage.getItem('ros2bs.'+k)||'';}catch(e){return '';}},set:(k,v)=>{try{localStorage.setItem('ros2bs.'+k,v);}catch(e){}}};
+$('bname').value=ls.get('bname');
+let posts=[], ftag='전체', fsess=0, openC={}, unsubC={};
+async function hash(pid,pw){ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pid+':'+pw)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+function when(ts){ if(!ts) return '방금'; const d=ts.toDate(); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; }
+function tabs(){
+  $('ftag').innerHTML=['전체',...Object.keys(TAGS)].map(t=>`<button class="${t===ftag?'on':''}" data-t="${t}">${t==='전체'?'🗂 전체':TAGS[t][0]}</button>`).join('');
+  $('fsess').innerHTML=[0,1,2,3,4,5,6].map(n=>`<button class="${n===fsess?'on':''}" data-s="${n}">${n?n+'회':'전체 회차'}</button>`).join('');
+  $('ftag').querySelectorAll('button').forEach(b=>b.onclick=()=>{ftag=b.dataset.t;tabs();render();});
+  $('fsess').querySelectorAll('button').forEach(b=>b.onclick=()=>{fsess=+b.dataset.s;tabs();render();});
+}
+function render(){
+  const L=posts.filter(p=>!p.deleted&&(ftag==='전체'||p.tag===ftag)&&(!fsess||p.sess===fsess));
+  if(!L.length){ $('posts').innerHTML='<div class="empty">아직 글이 없어요. 첫 글을 남겨 주세요 🙌</div>'; return; }
+  $('posts').innerHTML=L.map(p=>{ const T=TAGS[p.tag]||['💬',' #ddd'];
+    return `<div class="post" style="--c:${T[1]}" data-id="${p.id}"><div class="ph"><span class="badge">${T[0]}</span>${p.sess?`<span class="sbadge">${p.sess}회</span>`:''}<span class="pt">${esc(p.title)}</span><span class="pm">✍️ ${esc(p.name)} · ${when(p.ts)}</span></div>
+      <div class="pb">${esc(p.body)}</div>
+      <div class="pa"><button data-a="c">💬 댓글 ${openC[p.id]?'접기':'보기 · 쓰기'}</button>${p.hasPw?'<button data-a="d">🗑 삭제</button>':''}</div>
+      <div class="cmts" id="c_${p.id}" style="display:${openC[p.id]?'block':'none'}"><div class="clist"></div>
+       <div class="cform"><input maxlength="20" placeholder="닉네임" value="${esc(ls.get('bname'))}"><input maxlength="1000" placeholder="댓글을 남겨요"><button>등록</button></div></div></div>`; }).join('');
+  $('posts').querySelectorAll('.post').forEach(el=>{ const id=el.dataset.id;
+    el.querySelector('[data-a="c"]').onclick=()=>toggleC(id);
+    const d=el.querySelector('[data-a="d"]'); if(d) d.onclick=()=>del(id);
+    const f=el.querySelector('.cform'), [n,t,b]=f.children;
+    b.onclick=()=>addC(id,n.value.trim(),t.value.trim(),t);
+    t.onkeydown=e=>{ if(e.key==='Enter') b.click(); };
+    if(openC[id]) drawC(id); });
+}
+const comments={};
+function drawC(id){ const box=document.querySelector(`#c_${id} .clist`); if(!box) return; const C=comments[id]||[];
+  box.innerHTML=C.length?C.map(c=>`<div class="cmt"><b>${esc(c.name)}</b>${esc(c.text)}<span class="ct">${when(c.ts)}</span></div>`).join(''):'<div class="mini">아직 댓글이 없어요</div>'; }
+let db=null;
+function toggleC(id){
+  openC[id]=!openC[id];
+  if(openC[id]&&!unsubC[id]&&db){ unsubC[id]=onSnapshot(query(collection(db,'posts',id,'comments'),orderBy('ts','asc'),limit(300)),snap=>{ comments[id]=snap.docs.map(d=>d.data()); drawC(id); }); }
+  render();
+}
+async function addC(id,name,text,input){
+  if(!db) return; if(!name||!text){ alert('닉네임과 댓글을 적어 주세요 🙂'); return; }
+  ls.set('bname',name);
+  try{ await addDoc(collection(db,'posts',id,'comments'),{name:name.slice(0,20),text:text.slice(0,1000),ts:serverTimestamp()}); input.value=''; }
+  catch(e){ alert('댓글을 못 올렸어요 — '+e.message); }
+}
+async function post(tag,sess,title,body,name,pw){
+  const ref=doc(collection(db,'posts')); const b=writeBatch(db);
+  b.set(ref,{name,tag,sess,title,body,ts:serverTimestamp(),deleted:false,hasPw:!!pw});
+  if(pw) b.set(doc(db,'secrets',ref.id),{pw:await hash(ref.id,pw)});
+  await b.commit();
+}
+async function del(id){
+  const pw=prompt('이 글을 쓸 때 정한 비밀번호를 입력해 주세요'); if(!pw) return;
+  try{ await updateDoc(doc(db,'posts',id),{deleted:true,delpw:await hash(id,pw)}); }
+  catch(e){ alert('비밀번호가 맞지 않아요 🙅'); }
+}
+$('bpost').onclick=async()=>{
+  if(!db){ $('bmsg').textContent='아직 연결이 안 됐어요'; return; }
+  const name=$('bname').value.trim(), title=$('btitle').value.trim(), body=$('bbody').value.trim(), pw=$('bpw').value;
+  if(!name||!title){ $('bmsg').textContent='닉네임과 제목을 적어 주세요 🙂'; return; }
+  ls.set('bname',name); $('bpost').disabled=true; $('bmsg').textContent='올리는 중…';
+  try{ await post($('btag').value,+$('bsess').value,title.slice(0,80),body.slice(0,3000),name.slice(0,20),pw);
+       $('btitle').value=''; $('bbody').value=''; $('bpw').value=''; $('bmsg').textContent='올렸어요! 🎉'; }
+  catch(e){ $('bmsg').textContent='못 올렸어요 — '+e.message; }
+  $('bpost').disabled=false;
+};
+window.postNotice=async(text)=>{
+  if(!db) throw new Error('게시판 연결 전');
+  const name=$('bname').value.trim()||ls.get('bname')||'스터디'; const first=(text.match(/(\d)회/)||[])[1];
+  await post('공지',0,'🎡 발표 뽑기 결과'+(first?` (${first}회~)`:''),text.slice(0,3000),name.slice(0,20),'');
+};
+tabs();
+try{
+  db=getFirestore(initializeApp(firebaseConfig));
+  onSnapshot(query(collection(db,'posts'),orderBy('ts','desc'),limit(300)),snap=>{
+    posts=snap.docs.map(d=>({id:d.id,...d.data()})); st(`연결됨 · 글 ${posts.filter(p=>!p.deleted).length}개`,'ok'); render();
+  },err=>{ st('연결 안 됨','err'); $('posts').innerHTML=`<div class="empty">게시판을 못 불러왔어요 😢<br><span class="mini">${esc(err.message)}</span></div>`; });
+}catch(e){ st('연결 안 됨','err'); $('posts').innerHTML=`<div class="empty">게시판을 못 불러왔어요 😢</div>`; }
 </script>
 </body>
 </html>
