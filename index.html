@@ -3,7 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ROS 2 북스터디 — 3주 1회독 계획안</title>
+<title>ROS2 bookstudy</title>
+<meta name="description" content="ROS 2 북스터디 · 6회 51강 · 발표 뽑기 · 익명 게시판">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ROS2 bookstudy">
+<meta property="og:title" content="ROS2 bookstudy">
+<meta property="og:description" content="ROS 2 북스터디 · 6회 51강 · 발표 뽑기 · 익명 게시판">
+<meta property="og:url" content="https://livenowliyya.github.io/ros2-bookstudy/">
+<meta property="og:image" content="https://livenowliyya.github.io/ros2-bookstudy/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ROS2 bookstudy">
+<meta name="twitter:image" content="https://livenowliyya.github.io/ros2-bookstudy/og.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
 <style>
 :root{--bg:#f7f8fa;--card:#fff;--ink:#1d2430;--sub:#5b6575;--line:#e3e7ee;--acc:#2563eb;--acc2:#0f766e;--p1:#2563eb;--p2:#0f766e;--p3:#9333ea;--warn:#b45309;--chip:#eef2ff}
@@ -799,8 +812,8 @@ body:not(.dark) .bpanel .composer textarea,body:not(.dark) .bpanel #btitle{backg
   const c=document.getElementById('space'), x=c.getContext('2d'); let W,H,st=[],t0=0;
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const GR=['175,175,185','200,200,208','222,222,228','240,240,245'], GRL=['78,78,88','98,98,108','118,118,128','138,138,148'];   // 밤 · 낮(진한 회색)
-  function init(){ const d=Math.min(devicePixelRatio||1,2); W=innerWidth; H=innerHeight; c.width=W*d; c.height=H*d; x.setTransform(d,0,0,d,0,0);
-    st=[...Array(Math.round(W*H/3275))].map(()=>{ const k=Math.random(); return {x:Math.random()*W,y:Math.random()*H,z:.25+Math.random()*.75,
+  function init(){ const d=1; W=innerWidth; H=innerHeight; c.width=W*d; c.height=H*d; x.setTransform(d,0,0,d,0,0);   // 가볍게: 배율 1 · 별 수 상한 720
+    st=[...Array(Math.min(720,Math.round(W*H/3275)))].map(()=>{ const k=Math.random(); return {x:Math.random()*W,y:Math.random()*H,z:.25+Math.random()*.75,
       p:Math.random()*6.3,w:.6+Math.random()*1.6,g:Math.floor(Math.random()*4),k:k<.55?0:k<.85?1:2,s:k<.55?1.6:2+Math.round(Math.random()*2)}; }); }
   function shape(s,a){ s.c=(document.body.classList.contains('dark')?GR:GRL)[s.g]; x.fillStyle=`rgba(${s.c},${a})`; const X=Math.round(s.x), Y=Math.round(s.y), r=s.s;
     if(s.k===0){ x.fillRect(X,Y,r+.5,r+.5); return; }
@@ -820,17 +833,19 @@ body:not(.dark) .bpanel .composer textarea,body:not(.dark) .bpanel #btitle{backg
     const defs=[[.0,0,44,0],[.22,3.2,8,0],[.34,2.1,10,0],[.48,1.5,12,0],[.64,1,9,0],[.82,.62,20,1],[1,.42,15,0]];
     SOL.k=k; SOL.R=330*k; SOL.pl=defs.map(([o,sp,r,ring],i)=>{ const base=dotSphere(r*k*(i?1:1.15),ring,1234+i*77);
       return {o,sp,ph:i*1.7,r:r*k,img:{d:tint(base,'rgb(252,246,234)'),l:tint(base,'rgb(84,84,98)')}}; });
-    SOL.orb=SOL.pl.slice(1).map(p=>{ const pts=[]; const n=Math.round(90+p.o*140); for(let j=0;j<n;j++){ const t=j/n*6.283; pts.push([Math.cos(t)*p.o*SOL.R,Math.sin(t)*p.o*SOL.R*.32]); } return pts; }); }
+    SOL.orb=SOL.pl.slice(1).map(p=>{ const pts=[]; const n=Math.round(90+p.o*140); for(let j=0;j<n;j++){ const t=j/n*6.283; pts.push([Math.cos(t)*p.o*SOL.R,Math.sin(t)*p.o*SOL.R*.32]); } return pts; });
+    const tilt=-.18, ct=Math.cos(tilt), sn=Math.sin(tilt), M=Math.ceil(SOL.R*1.1)+4;   // 궤도 점은 밤 · 낮 두 장을 한 번만 그려 둔다
+    SOL.oc={}; [['d','rgba(228,222,238,.45)'],['l','rgba(90,90,104,.45)']].forEach(([k,col])=>{ const cv=document.createElement('canvas'); cv.width=cv.height=M*2; const g=cv.getContext('2d'); g.fillStyle=col;
+      SOL.orb.forEach(pts=>pts.forEach(([a,b])=>g.fillRect(M+a*ct-b*sn, M+a*sn+b*ct,1.6,1.6))); SOL.oc[k]=cv; }); SOL.M=M; }
   function solDraw(t){ const dark=document.body.classList.contains('dark'), dur=200, span=W+SOL.R*2.6;
     const u=((t-SOL.start)/1000/dur)%1, cx=W+SOL.R*1.3-u*span, cy=H*.42+Math.sin(u*6.283)*H*.06, tilt=-.18;
     const ct=Math.cos(tilt), st2=Math.sin(tilt), P=(X,Y)=>[cx+X*ct-Y*st2, cy+X*st2+Y*ct];
-    x.fillStyle=dark?'rgba(228,222,238,.45)':'rgba(90,90,104,.45)';
-    SOL.orb.forEach(pts=>pts.forEach(([a,b])=>{ const [X,Y]=P(a,b); x.fillRect(X,Y,1.6,1.6); }));
+    x.drawImage(SOL.oc[dark?'d':'l'],cx-SOL.M,cy-SOL.M);
     const sun=SOL.pl[0]; if(dark){ const g=x.createRadialGradient(cx,cy,0,cx,cy,sun.r*3.2); g.addColorStop(0,'rgba(255,226,180,.28)'); g.addColorStop(1,'rgba(255,226,180,0)'); x.fillStyle=g; x.fillRect(cx-sun.r*3.2,cy-sun.r*3.2,sun.r*6.4,sun.r*6.4); }
     const draw=(p,X,Y)=>{ const im=dark?p.img.d:p.img.l; x.globalAlpha=1; x.drawImage(im,X-im.width/2,Y-im.height/2); x.globalAlpha=1; };
     const L=SOL.pl.slice(1).map(p=>{ const a=p.ph+(t/1000)*p.sp*.12; const ox=Math.cos(a)*p.o*SOL.R, oy=Math.sin(a)*p.o*SOL.R*.32; const [X,Y]=P(ox,oy); return {p,X,Y,back:oy<0}; });
     L.filter(q=>q.back).forEach(q=>draw(q.p,q.X,q.Y)); draw(sun,cx,cy); L.filter(q=>!q.back).forEach(q=>draw(q.p,q.X,q.Y)); }
-  function frame(t){ requestAnimationFrame(frame); if(t-t0<45) return; const dt=Math.min(t-t0,100)/1000; t0=t;
+  function frame(t){ requestAnimationFrame(frame); if(document.hidden||t-t0<70) return; /* 1초에 약 14번 — 흐르는 속도는 시간 기준이라 그대로 */ const dt=Math.min(t-t0,100)/1000; t0=t;
     x.clearRect(0,0,W,H); solDraw(still?SOL.start+60000:t);
     for(const s of st){ if(!still){ s.x-=s.z*7*dt; s.y+=s.z*2*dt; if(s.x<-6){ s.x=W+6; s.y=Math.random()*H; } if(s.y>H+6) s.y=-6; }
       const tw=Math.pow(.5+.5*Math.sin(t/1000*s.w+s.p),2);              // 반짝 — 천천히 켜졌다 꺼짐
@@ -1008,14 +1023,14 @@ body:not(.dark) .bpanel .composer textarea,body:not(.dark) .bpanel #btitle{backg
 (function(){
   const band=document.getElementById('books'), c=document.getElementById('bookc'), x=c.getContext('2d');
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W=0,H=0,S=40,books=[],parts=[],vis=true,t0=0,last=0;
+  let W=0,H=0,S=40,PAD=50,books=[],parts=[],vis=true,t0=0,last=0;
   const R=Math.random, LV=8;                       // 밝기 8단계로 묶어서 한 번에 그리기
   function mk(i){                                  // 책 한 권 — 회전축 · 속도 · 펄럭임이 모두 달라요
     return {i, ph:R()*6.28, sp:(.18+R()*.22)*(R()<.5?-1:1), tx:.25+R()*.35, tz:(R()-.5)*.5, bob:.6+R()*.5, bp:R()*6.28,
             fl:.7+R()*.8, open:.55+R()*.35, sc:.8+R()*.25, dx:R()*6.28};
   }
   function layout(){
-    const d=Math.min(devicePixelRatio||1,2); W=band.clientWidth; S=Math.max(26,Math.min(112,W*.084)); H=Math.round(S*3);
+    const d=Math.min(devicePixelRatio||1,1.5); W=band.clientWidth; S=Math.max(24,Math.min(100,W*.075)); H=Math.round(S*3.4); PAD=S*1.3;   // 양쪽 끝 책이 잘리지 않게 여백
     band.style.height=H+'px'; c.width=W*d; c.height=H*d; c.style.width=W+'px'; c.style.height=H+'px'; x.setTransform(d,0,0,d,0,0);
     if(!books.length) books=[...Array(9)].map((_,i)=>mk(i));
   }
@@ -1038,8 +1053,8 @@ body:not(.dark) .bpanel .composer textarea,body:not(.dark) .bpanel #btitle{backg
     c1=Math.cos(b); s1=Math.sin(b); [Y,Z]=[Y*c1-Z*s1,Y*s1+Z*c1];                                     // x축 (기울기)
     c1=Math.cos(g); s1=Math.sin(g); [X,Y]=[X*c1-Y*s1,X*s1+Y*c1]; return [X,Y,Z]; }                 // z축
   const buckets=[...Array(LV)].map(()=>[]);
-  function drawBook(b,t){
-    const sz=S*b.sc, cx=(b.i+.5)/9*W+Math.sin(t*.13+b.dx)*S*.2, cy=(b.i%2?.66:.34)*H+Math.sin(t*.5*b.bob+b.bp)*H*.06;
+  function drawBook(b,t,kf=1){
+    const sz=S*b.sc, cx=PAD+(b.i+.5)/9*(W-2*PAD)+Math.sin(t*.13+b.dx)*S*.15, cy=(b.i%2?.64:.36)*H+Math.sin(t*.5*b.bob+b.bp)*H*.05;
     const ry=b.ph+t*b.sp, rx=b.tx+Math.sin(t*.3+b.bp)*.25, rz=b.tz+Math.sin(t*.21+b.ph)*.15;
     const half=b.open*1.35;                                         // 표지 펼친 각도
     const sheets=[[Math.PI/2+half,'cover'],[Math.PI/2-half,'cover']];
@@ -1052,20 +1067,20 @@ body:not(.dark) .bpanel .composer textarea,body:not(.dark) .bpanel #btitle{backg
     for(let k=0;k<P.length;k+=2){ const q=P[k], w0=P[k+1], pz=1/(1+q[2]*.35);
       const X=cx+q[0]*sz*pz, Y=cy-q[1]*sz*pz; const br=Math.max(0,Math.min(.999,(.55-q[2]*.35)*w0));
       buckets[Math.floor(br*LV)].push(X,Y); }
-    if(!still&&R()<.55){ const q=rot([.6,(R()-.5)*.9,.3],ry,rx,rz);                     // 반짝이 가루가 흩날림
+    if(!still&&R()<.3*kf){ const q=rot([.6,(R()-.5)*.9,.3],ry,rx,rz);                     // 반짝이 가루가 흩날림
       parts.push({x:cx+q[0]*sz,y:cy-q[1]*sz,vx:(R()*.6+.2)*S*.012,vy:-(R()*.5+.1)*S*.01,life:1,k:R()<.5?0:1,s:R()<.3?2:1}); }
   }
   function frame(t){
-    requestAnimationFrame(frame); if(!vis||document.hidden) return; if(t-last<33) return; last=t; t/=1000; if(still) t=12;
+    requestAnimationFrame(frame); if(!vis||document.hidden) return; if(t-last<66) return; const kf=Math.min(3,(t-last)/42); last=t; t/=1000; if(still) t=12; /* 1초에 15번 · kf = 가루 속도 맞춤 */
     const dark=document.body.classList.contains('dark'), col=dark?'244,236,220':'92,92,104';
     x.clearRect(0,0,W,H); buckets.forEach(a=>a.length=0); build();
-    books.forEach(b=>drawBook(b,t));
+    books.forEach(b=>drawBook(b,t,kf));
     const d=Math.max(1,S/60);
     buckets.forEach((a,i)=>{ if(!a.length) return; x.fillStyle=`rgba(${col},${(.18+.82*(i+.5)/LV).toFixed(2)})`; for(let k=0;k<a.length;k+=2) x.fillRect(a[k],a[k+1],d,d); });
-    parts=parts.filter(p=>(p.life-=.012)>0);
-    for(const p of parts){ p.x+=p.vx; p.y+=p.vy; x.fillStyle=`rgba(${col},${(p.life*.85).toFixed(2)})`; const X=Math.round(p.x),Y=Math.round(p.y),r=p.s+1;
+    parts=parts.filter(p=>(p.life-=.012*kf)>0);
+    for(const p of parts){ p.x+=p.vx*kf; p.y+=p.vy*kf; x.fillStyle=`rgba(${col},${(p.life*.85).toFixed(2)})`; const X=Math.round(p.x),Y=Math.round(p.y),r=p.s+1;
       if(p.k===0){ x.fillRect(X-r,Y,2*r+1,1); x.fillRect(X,Y-r,1,2*r+1); } else { x.fillRect(X-1,Y-1,1,1); x.fillRect(X+1,Y-1,1,1); x.fillRect(X,Y,1,1); x.fillRect(X-1,Y+1,1,1); x.fillRect(X+1,Y+1,1,1); } }
-    if(parts.length>400) parts.splice(0,parts.length-400);
+    if(parts.length>200) parts.splice(0,parts.length-200);
   }
   try{ new IntersectionObserver(e=>{ vis=e[0].isIntersecting; }).observe(band); }catch(e){}
   addEventListener('resize',()=>{ layout(); model=null; }); layout(); requestAnimationFrame(frame);
